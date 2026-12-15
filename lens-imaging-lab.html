@@ -166,6 +166,23 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
 .sun-photo-group .photo-credit { margin:8px 0 0; font-size:.74rem; line-height:1.42; color:var(--quiet); }
 .photo-credit a { color:var(--green); text-underline-offset:2px; }
 @media(max-width:760px) { .sun-photo-grid { grid-template-columns:1fr; } }
+.camera-subnav { margin:0 0 12px; }
+.bench-displays { grid-template-columns:minmax(0,2.15fr) minmax(180px,1fr); }
+#benchRays { height:clamp(295px,29vw,380px); touch-action:pan-y; }
+.bench-finder { display:flex; flex-direction:column; padding:12px; }
+.bench-finder h2 { font-size:.88rem; }
+.bench-preview { margin-bottom:10px; min-height:145px; flex:1; display:grid; place-items:center; overflow:hidden; background:#dedacc; border-radius:7px; }
+.bench-preview i { width:20px; height:68px; display:block; position:relative; background:#a39d89; border-radius:2px; transform:rotate(180deg); filter:blur(var(--bench-blur,0)); }
+.bench-preview i::before { content:""; position:absolute; width:20px; height:29px; top:-29px; left:0; background:#ef9319; border-radius:65% 10% 64% 46%; transform:rotate(-13deg); }
+#benchResult { margin:0; color:#d6f2db; font-size:.86rem; line-height:1.35; }
+.bench-controls { display:grid; gap:12px; }
+.bench-controls .action-buttons { display:flex; flex-wrap:wrap; gap:7px; }
+.bench-controls .action-buttons button { border:1px solid #a1c6ae; background:var(--mint); border-radius:8px; color:var(--green); font-size:.85rem; padding:8px 11px; }
+.bench-guess { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 10px; font-size:.88rem; }
+.bench-guess button { padding:5px 11px; }
+.bench-measures { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:.82rem; color:var(--quiet); }
+.bench-measures b { color:var(--green); white-space:nowrap; }
+@media(max-width:760px) { .bench-displays { grid-template-columns:1fr; } .bench-preview { min-height:125px; } }
 </style>
 </head>
 <body>
@@ -252,6 +269,11 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
   </section>
   </section>
   <section id="cameraView" hidden aria-label="相机原理">
+    <div class="segment camera-subnav" role="group" aria-label="相机原理演示">
+      <button id="cameraSimulatorMode" type="button" aria-pressed="true" aria-controls="cameraSimulator">相机模拟</button>
+      <button id="cameraBenchMode" type="button" aria-pressed="false" aria-controls="cameraBench">课本挑战</button>
+    </div>
+    <div id="cameraSimulator">
     <div class="camera-body">
       <div class="camera-top">
         <div><h2>相机剖面</h2><p>拖动相机时，机身、镜头与底片一起移动。图中压缩了拍摄距离，并放大箭头以便观察。</p></div>
@@ -319,6 +341,54 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
         <p>底片固定在机身后部。图中的单片凸透镜代表整组镜头，短焦时画得更鼓，长焦时画得更平。实际的变焦镜头通过改变镜组之间的位置来改变焦距。</p>
         <details><summary>为什么移了相机，失焦变化有时很小？</summary><p>从远处拍时，物距变化对像距的影响较小。固定在 50 mm，试试从 150 cm 移到 300 cm，再移到 50 cm，并比较上方显示的像面偏移量。</p></details>
       </article>
+    </section>
+    </div>
+    <section id="cameraBench" hidden aria-label="课本挑战">
+      <div class="camera-body">
+        <div class="camera-top"><div>
+          <h2>课本挑战 · 光屏固定</h2>
+          <p>起点是蜡烛 30 cm、凸透镜 50 cm、光屏 90 cm，烛焰刚好成清晰的像。</p>
+        </div></div>
+        <div class="camera-displays bench-displays">
+          <div class="camera-diagram"><canvas id="benchRays" role="img" aria-label="光具座上蜡烛、凸透镜和固定光屏的位置"></canvas></div>
+          <div class="viewfinder bench-finder">
+            <h2>从正面看光屏</h2>
+            <div class="bench-preview" id="benchPreview" aria-hidden="true"><i></i></div>
+            <p id="benchResult" role="status"></p>
+          </div>
+        </div>
+        <div class="camera-legend legend">
+          <span><i class="key" style="--swatch:#62e5eb"></i>平行光轴的光线</span>
+          <span><i class="key" style="--swatch:#ffad87"></i>经过光心的光线</span>
+          <span><i class="key" style="--swatch:#a4f4bd"></i>实际成像位置</span>
+        </div>
+      </div>
+      <div class="control-panel bench-controls">
+        <div class="action-buttons"><button type="button" id="benchShift">透镜向左移 2 cm</button><button type="button" id="benchReset">重置实验</button></div>
+        <div id="benchTry" hidden>
+          <div class="bench-guess">
+            <span>你猜蜡烛该往哪边移？</span>
+            <div class="segment" role="group" aria-label="预测移动方向">
+              <button id="benchLeft" type="button" aria-pressed="false">向左</button>
+              <button id="benchRight" type="button" aria-pressed="false">向右</button>
+            </div>
+          </div>
+          <label class="measurer" for="benchCandle"><span>拖动图中的蜡烛，或用滑块调整位置</span><output id="benchCandleValue" for="benchCandle">30.0 cm</output></label>
+          <input id="benchCandle" type="range" min="24" max="32" value="30" step="0.1">
+        </div>
+        <div class="bench-measures" aria-label="光学距离">
+          <span>蜡烛 → 透镜 <b id="benchU"></b></span>
+          <span>透镜 → 光屏 <b id="benchGap"></b></span>
+          <span>透镜 → 清晰像 <b id="benchV"></b></span>
+        </div>
+      </div>
+      <section class="explain" aria-label="课本挑战解析">
+        <article>
+          <h2>为什么要移动蜡烛？</h2>
+          <details id="benchExplanation"><summary>看解析</summary><p>透镜左移后，离蜡烛更近，离光屏却更远。清晰的像落在光屏后方。把蜡烛向左移，让它远离透镜，像就向透镜靠近。蜡烛到约 28.5 cm 时，像重新落在 90 cm 的光屏上。</p></details>
+        </article>
+        <article><h2>这跟相机有什么关系？</h2><p>固定的光屏就像相机里的底片。无论移动蜡烛还是调整镜头，光线在光屏或底片上会聚时，画面才清晰。</p></article>
+      </section>
     </section>
   </section>
   <section id="sunView" hidden aria-label="眼镜与阳光">
@@ -730,7 +800,7 @@ update();
     return { width, height };
   }
   function resizeCamera() {
-    if (cameraView.hidden) return;
+    if (cameraView.hidden || get('cameraSimulator').hidden) return;
     rayView = fit(diagram,rayCtx);
     sceneView = fit(scene,sceneCtx);
     updateCamera();
@@ -775,11 +845,11 @@ update();
     requestRays();
   }
   function requestRays() {
-    if (frame === null && rayView && !cameraView.hidden) frame = requestAnimationFrame(drawRays);
+    if (frame === null && rayView && !cameraView.hidden && !get('cameraSimulator').hidden) frame = requestAnimationFrame(drawRays);
   }
   function drawRays(time) {
     frame = null;
-    if (cameraView.hidden) return;
+    if (cameraView.hidden || get('cameraSimulator').hidden || !rayView) return;
     const { width, height } = rayView;
     const { f, spacing, distance, u, v, error } = model;
     const compact = width < 520;
@@ -1178,6 +1248,192 @@ update();
   get('sunForty').addEventListener('click',()=>{slider.value=focalLength;update();});
   new ResizeObserver(update).observe(panel);
   panel.addEventListener('experiment-opened',update);
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const panel = get('cameraBench');
+  const canvas = get('benchRays');
+  const slider = get('benchCandle');
+  const preview = get('benchPreview');
+  const originalCandle = 30;
+  const originalLens = 50;
+  const movedLens = 48;
+  const screen = 90;
+  const focalLength = 40/3;
+  const rulerEnd = 105;
+  let lens = originalLens;
+  let drag = null;
+  let view;
+
+  function open(challenge) {
+    panel.hidden = !challenge;
+    get('cameraSimulator').hidden = challenge;
+    get('cameraSimulatorMode').setAttribute('aria-pressed',!challenge);
+    get('cameraBenchMode').setAttribute('aria-pressed',challenge);
+    if (challenge) render();
+  }
+
+  function render() {
+    if (panel.hidden || get('cameraView').hidden) return;
+    const candle = Number(slider.value);
+    const u = lens-candle;
+    const v = focalLength*u/(u-focalLength);
+    const gap = screen-lens;
+    const offset = v-gap;
+    const focused = Math.abs(offset) < .27;
+    const image = lens+v;
+    const unit = value => value.toFixed(1)+' cm';
+    get('benchCandleValue').value = unit(candle);
+    get('benchU').textContent = unit(u);
+    get('benchGap').textContent = unit(gap);
+    get('benchV').textContent = unit(v);
+    get('benchResult').textContent = focused ? '清晰 · 光线在 90 cm 的光屏上会聚' :
+      '模糊 · 会聚点在 '+unit(image)+'，位于光屏'+(offset>0 ? '后方' : '前方');
+    preview.style.setProperty('--bench-blur',(focused ? 0 : Math.min(12,Math.max(1,Math.abs(offset)*.42)))+'px');
+    canvas.setAttribute('aria-label','蜡烛 '+unit(candle)+'，透镜 '+unit(lens)+'，光屏 '+unit(screen)+'。'+get('benchResult').textContent);
+
+    const {width:w,height:h} = canvas.getBoundingClientRect();
+    if (!w || !h) return;
+    const ratio = Math.min(devicePixelRatio || 1,2);
+    const bw = Math.round(w*ratio), bh = Math.round(h*ratio);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    const margin = w<460 ? 17 : 28;
+    const x = cm => margin+cm*(w-2*margin)/rulerEnd;
+    const axis = h*.49;
+    const tip = axis-28;
+    view = {axis,x};
+    function line(x1,y1,x2,y2,color,stroke=1,dash=[]) {
+      ctx.beginPath();
+      ctx.setLineDash(dash);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=stroke;
+      ctx.moveTo(x1,y1);
+      ctx.lineTo(x2,y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    function label(text,px,py,color='#cbe0e1') {
+      ctx.font=(w<460 ? '11px ' : '13px ')+'"PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.fillStyle=color;
+      ctx.fillText(text,px,py);
+    }
+    function circle(px,py,r,color) {
+      ctx.beginPath();
+      ctx.arc(px,py,r,0,Math.PI*2);
+      ctx.fillStyle=color;
+      ctx.fill();
+    }
+    ctx.fillStyle='#112a30';
+    ctx.fillRect(0,0,w,h);
+    for (let cm=0;cm<=100;cm+=5) line(x(cm),12,x(cm),h-40,'#1c3c43');
+    line(x(0),axis,x(rulerEnd),axis,'#80999b',1,[4,5]);
+    line(x(0),h-36,x(100),h-36,'#a2baba');
+    for (let cm=0;cm<=100;cm++) {
+      if (w<460 && cm%5!==0) continue;
+      line(x(cm),h-36,x(cm),h-(cm%10===0 ? 25 : cm%5===0 ? 29 : 32),'#a2baba');
+      if (cm%10===0) label(cm,x(cm),h-14);
+    }
+    label('cm',x(103),h-14);
+    const lensX=x(lens);
+    line(x(screen),axis-64,x(screen),axis+77,'#e1c2ff',3);
+    ctx.beginPath();
+    ctx.ellipse(lensX,axis,7,55,0,0,2*Math.PI);
+    ctx.fillStyle='#31545b';
+    ctx.fill();
+    ctx.strokeStyle='#bad7db';
+    ctx.stroke();
+
+    const lensHeights = [tip,axis];
+    const imageY = axis+(axis-tip)*v/u;
+    const colors = ['#62e5eb','#ffad87'];
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x(0),12,x(rulerEnd)-x(0),h-66);
+    ctx.clip();
+    for (let index=0;index<lensHeights.length;index++) {
+      const atLens=lensHeights[index];
+      const at = pos => atLens+(imageY-atLens)*(pos-lens)/v;
+      line(x(candle),tip,lensX,atLens,colors[index],1.6);
+      line(lensX,atLens,x(screen),at(screen),colors[index],1.6);
+      if (image>screen) {
+        const end=Math.min(rulerEnd,image);
+        line(x(screen),at(screen),x(end),at(end),colors[index],1.4,[4,4]);
+      }
+    }
+    if (image<=rulerEnd) {
+      line(x(image),axis,x(image),imageY,'#a4f4bd',2);
+      circle(x(image),imageY,4,'#a4f4bd');
+    }
+    ctx.restore();
+
+    const mark = Math.min(image,rulerEnd-5);
+    label(image<=rulerEnd ? '像 '+image.toFixed(1) : '像在图外 →',x(mark),19,'#a4f4bd');
+    label('光屏固定',x(screen),axis+99,'#e1c2ff');
+    label('凸透镜',lensX,axis-69,'#c9e4e7');
+    ctx.fillStyle='#f4dfac';
+    ctx.fillRect(x(candle)-5,tip+13,10,15);
+    ctx.beginPath();
+    ctx.moveTo(x(candle),tip);
+    ctx.quadraticCurveTo(x(candle)+12,tip+16,x(candle),tip+16);
+    ctx.quadraticCurveTo(x(candle)-9,tip+16,x(candle),tip);
+    ctx.fillStyle='#ffc566';
+    ctx.fill();
+    label('蜡烛',x(candle),axis+17,'#ffc566');
+    circle(x(candle),axis,2,'#f4dfac');
+  }
+
+  get('cameraBenchMode').addEventListener('click',()=>open(true));
+  get('cameraSimulatorMode').addEventListener('click',()=>open(false));
+  get('benchShift').addEventListener('click',()=>{
+    lens=movedLens;
+    get('benchShift').disabled=true;
+    get('benchTry').hidden=false;
+    render();
+  });
+  get('benchReset').addEventListener('click',()=>{
+    lens=originalLens;
+    slider.value=originalCandle;
+    get('benchTry').hidden=true;
+    get('benchShift').disabled=false;
+    get('benchLeft').setAttribute('aria-pressed',false);
+    get('benchRight').setAttribute('aria-pressed',false);
+    get('benchExplanation').open=false;
+    render();
+  });
+  for (const side of ['Left','Right']) {
+    get('bench'+side).addEventListener('click',()=>{
+      get('benchLeft').setAttribute('aria-pressed',side==='Left');
+      get('benchRight').setAttribute('aria-pressed',side==='Right');
+    });
+  }
+  slider.addEventListener('input',render);
+  canvas.addEventListener('pointerdown',event=>{
+    if (lens===originalLens || !view || !event.isPrimary || event.button!==0) return;
+    const rect=canvas.getBoundingClientRect();
+    const xx=event.clientX-rect.left, yy=event.clientY-rect.top;
+    if (Math.abs(xx-view.x(Number(slider.value)))>22 || yy<view.axis-49 || yy>view.axis+25) return;
+    drag={id:event.pointerId,x:event.clientX,start:Number(slider.value)};
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove',event=>{
+    if (!drag || event.pointerId!==drag.id) return;
+    const scale=(view.x(rulerEnd)-view.x(0))/rulerEnd;
+    const wanted=drag.start+(event.clientX-drag.x)/scale;
+    slider.value=Math.round(Math.min(Number(slider.max),Math.max(Number(slider.min),wanted))*10)/10;
+    render();
+  });
+  canvas.addEventListener('lostpointercapture',()=>{drag=null;});
+  new ResizeObserver(render).observe(canvas);
 })();
 </script>
 </body>
