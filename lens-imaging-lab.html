@@ -86,7 +86,7 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
 .dark-button:hover, .dark-button[aria-pressed="true"] { background:#36565c }
 .camera-displays { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px; padding:0 20px }
 .camera-diagram, .viewfinder { min-width:0; border-radius:12px; background:#0b1e23; border:1px solid #345258; overflow:hidden }
-#cameraDiagram { height:100%; min-height:240px }
+#cameraDiagram { height:clamp(260px,29vw,390px) }
 .viewfinder { padding:9px 10px 0 }
 .finder-head { display:flex; justify-content:space-between; gap:5px; align-items:center; margin-bottom:8px; font-size:.82rem }
 .finder-window { overflow:hidden; border-radius:7px; background:#7faeab; aspect-ratio:3 / 2 }
