@@ -1066,7 +1066,7 @@ update();
     ctx.beginPath();
     ctx.moveTo(lens-5,y(2.9));
     ctx.lineTo(lens+5,y(2.9));
-    const bend = convex ? 20 : -8;
+    const bend = convex ? 20 : -1;
     ctx.quadraticCurveTo(lens+bend,axis,lens+5,y(-2.9));
     ctx.lineTo(lens-5,y(-2.9));
     ctx.quadraticCurveTo(lens-bend,axis,lens-5,y(2.9));
