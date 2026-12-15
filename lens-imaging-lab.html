@@ -93,6 +93,8 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
 #cameraScene { height:100%; touch-action:auto }
 #cameraStatus { color:#ffd398; font-size:.82rem; margin:8px 0 10px; min-height:1.2em }
 #cameraStatus.sharp { color:#a4f4bd }
+.finder-size { margin:0 0 10px; color:#c6dbdd; font-size:.81rem }
+.finder-size output { color:#eef9f7; font-weight:700; font-variant-numeric:tabular-nums }
 .camera-legend { padding:10px 20px }
 .camera-controls { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #355358; background:#172f35 }
 .camera-control { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; padding:14px 20px }
@@ -108,7 +110,20 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
 .camera-control + .camera-control output { color:#a4f4bd }
 .dial-info p { color:#bed2d3; font-size:.79rem; margin:4px 0 0; line-height:1.4 }
 .dial-info input { accent-color:#aecdbf }
-.camera-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:center }
+.camera-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(135px,.4fr); gap:14px; align-items:center }
+.camera-actions .move-note { margin:5px 0 9px; color:var(--quiet); font-size:.81rem }
+.camera-actions input { margin-top:6px }
+.camera-actions .action-buttons { display:flex; flex-wrap:wrap; gap:7px; align-content:center }
+.camera-track { position:relative; height:64px; border-radius:9px; background:#eef4e9; border:1px solid var(--line); overflow:hidden }
+.camera-track::before { content:""; position:absolute; inset:31px 7% auto; border-top:1px dashed #869e95 }
+.track-subject, .track-camera { position:absolute; top:7px; transform:translateX(-50%); display:grid; height:52px; justify-items:center; align-content:space-between; font-size:.72rem; font-weight:720; white-space:nowrap }
+.track-subject { left:8%; color:#7b3e23 }
+.track-subject i { display:block; height:27px; width:16px; background:#a9472c; clip-path:polygon(50% 0,100% 32%,67% 32%,67% 100%,33% 100%,33% 32%,0 32%) }
+.track-camera { left:var(--camera-position,50%); color:#285257; cursor:grab; touch-action:none; user-select:none; padding:0 9px }
+.track-camera:active { cursor:grabbing }
+.track-camera i { display:block; position:relative; width:29px; height:21px; margin:4px 0 0 6px; border-radius:3px; background:#244d53; border-right:3px solid #876aa4 }
+.track-camera i::before { content:""; position:absolute; left:-10px; top:4px; width:10px; height:13px; background:#39747b; border-radius:2px 0 0 2px }
+.track-camera i::after { content:""; position:absolute; top:-4px; left:10px; width:11px; height:5px; background:#244d53; border-radius:2px 2px 0 0 }
 .camera-actions button { border:1px solid #a1c6ae; background:var(--mint); border-radius:8px; color:var(--green); font-size:.85rem; padding:8px 11px }
 .camera-actions button:hover { background:#cfebd6 }
 @media(max-width:760px) {
@@ -122,8 +137,7 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
   .dial-info label { flex-wrap:wrap; gap:0 6px }
   .dial-face i { height:8px; top:3px; width:3px }
   .camera-control { align-items:start }
-  .camera-actions { grid-template-columns:1fr 1fr }
-  .camera-actions > div { grid-column:1/-1 }
+  .camera-actions { grid-template-columns:1fr; gap:12px }
 }
 @media(max-width:390px) {
   .camera-controls { grid-template-columns:1fr }
@@ -225,6 +239,7 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
           <div class="finder-head"><b id="finderTitle">取景画面</b><button type="button" id="flipImage" class="dark-button" aria-pressed="false">看底片上的像</button></div>
           <div class="finder-window"><canvas id="cameraScene" role="img" aria-label="小箭头取景模拟"></canvas></div>
           <p id="cameraStatus" role="status"></p>
+          <p class="finder-size"><span>箭头占画面高度 </span><output id="framingValue"></output><span id="framingReference"></span></p>
         </div>
       </div>
       <div class="camera-legend legend">
@@ -254,16 +269,25 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
     </div>
     <div class="control-panel camera-actions">
       <div>
-        <label class="measurer" for="subjectDistance"><span>相机到物体的距离</span><output id="subjectValue" for="subjectDistance"></output></label>
-        <input type="range" id="subjectDistance" min="50" max="300" value="150" step="1">
+        <label class="measurer" for="subjectDistance"><span>整机前后移动</span><output id="subjectValue" for="subjectDistance"></output></label>
+        <p class="move-note" id="moveNote">拖动相机或滑块，改变底片到物体的距离。</p>
+        <div class="camera-track" id="cameraTrack" aria-hidden="true">
+          <span class="track-subject"><i></i>物体</span>
+          <span class="track-camera" id="trackCamera"><i></i>相机</span>
+        </div>
+        <input type="range" id="subjectDistance" min="50" max="300" value="150" step="1" aria-describedby="moveNote">
       </div>
-      <button type="button" id="autoFocus">自动对焦</button>
-      <button type="button" id="cameraReset">重置相机</button>
+      <div class="action-buttons">
+        <button type="button" id="autoFocus">自动对焦</button>
+        <button type="button" id="saveFraming">记住画面大小</button>
+        <button type="button" id="cameraReset">重置相机</button>
+      </div>
     </div>
     <section class="explain" aria-label="相机课堂讲解">
       <article>
-        <h2>同一个物体，两种操作</h2>
-        <p>先把焦距调到 85 mm，再转对焦环，让光线重新在底片上汇聚。比较 50 mm 和 85 mm 对焦清楚后的画面。接着保持 85 mm，把物体移近或移远，再试一次对焦。</p>
+        <h2>移动相机，能拍出一样大的像吗？</h2>
+        <p>固定焦距，整机靠近物体，重新对焦后像会变大。如果物体自己移远了，相机向前跟进、恢复原来的拍摄距离，就能拍出一样大的像。</p>
+        <details><summary>试试改变焦距后恢复取景大小</summary><p>在 50 mm、150 cm 时记住画面大小。调到 85 mm，把相机后退到约 255 cm，再对焦，比较两次画面中箭头的高度。</p></details>
       </article>
       <article>
         <h2>相机怎样拍下清晰的照片？</h2>
@@ -578,13 +602,21 @@ update();
   const zoom = get('zoomRing');
   const focus = get('focusRing');
   const subject = get('subjectDistance');
+  const track = get('cameraTrack');
+  const cameraMarker = get('trackCamera');
+  const nearest = Number(subject.min);
+  const farthest = Number(subject.max);
+  const trackStart = .22;
+  const trackSpan = .66;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const rays = [-10, 0, 10];
   const objectHeight = 56;
+  const frameHeight = 24;
   const font = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
   let paused = motion.matches;
   let inverted = false;
   let frame = null;
+  let referenceSize = null;
   let rayView, sceneView, model;
 
   function openMode(camera) {
@@ -603,7 +635,9 @@ update();
     const distance = Number(subject.value) * 10;
     const u = distance - spacing;
     const v = f * u / (u - f);
-    return { f, spacing, distance, u, v, error:v - spacing };
+    // The chief ray sets the apparent size even when the other rays spread on the film.
+    const framing = 100*objectHeight*spacing/(u*frameHeight);
+    return { f, spacing, distance, u, v, error:v - spacing, framing };
   }
   function fit(canvas, context) {
     const { width, height } = canvas.getBoundingClientRect();
@@ -626,10 +660,20 @@ update();
   }
   function updateCamera() {
     model = calculate();
-    const { f, spacing, distance, error } = model;
+    const { f, spacing, distance, error, framing } = model;
     get('zoomValue').value = f + ' mm';
     get('focusValue').value = spacing.toFixed(1) + ' mm';
     get('subjectValue').value = distance / 10 + ' cm';
+    const position = trackStart + trackSpan*(distance/10-nearest)/(farthest-nearest);
+    track.style.setProperty('--camera-position',(100*position)+'%');
+    get('framingValue').value = framing.toFixed(1) + '%';
+    const reference = get('framingReference');
+    reference.textContent = '';
+    if (referenceSize !== null) {
+      const comparison = Math.abs(framing-referenceSize) < .1 ? '接近参考大小' :
+        framing > referenceSize ? '比参考大' : '比参考小';
+      reference.textContent = ' · 参考 ' + referenceSize.toFixed(1) + '% · ' + comparison;
+    }
     const sharp = Math.abs(error) <= .2;
     const status = get('cameraStatus');
     status.classList.toggle('sharp', sharp);
@@ -867,6 +911,24 @@ update();
   connectDial(cameraView.querySelector('[data-dial="zoom"]'),zoom);
   connectDial(cameraView.querySelector('[data-dial="focus"]'),focus);
   for (const input of [zoom,focus,subject]) input.addEventListener('input',updateCamera);
+  let cameraDrag = null;
+  cameraMarker.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    cameraDrag = { id:event.pointerId, x:event.clientX, distance:Number(subject.value) };
+    cameraMarker.setPointerCapture(event.pointerId);
+  });
+  cameraMarker.addEventListener('pointermove', event => {
+    if (!cameraDrag || event.pointerId !== cameraDrag.id) return;
+    const scale = track.getBoundingClientRect().width*trackSpan/(farthest-nearest);
+    const next = Math.round(cameraDrag.distance+(event.clientX-cameraDrag.x)/scale);
+    subject.value = Math.max(nearest,Math.min(farthest,next));
+    updateCamera();
+  });
+  cameraMarker.addEventListener('lostpointercapture', () => { cameraDrag = null; });
+  get('saveFraming').addEventListener('click', () => {
+    referenceSize = model.framing;
+    updateCamera();
+  });
   get('autoFocus').addEventListener('click', () => {
     const {f,distance} = calculate();
     const best = 2*f/(1+Math.sqrt(1-4*f/distance));
@@ -877,6 +939,7 @@ update();
     zoom.value = 50;
     focus.value = 51.8;
     subject.value = 150;
+    referenceSize = null;
     inverted = false;
     updateCamera();
   });
