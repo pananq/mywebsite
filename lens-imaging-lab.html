@@ -168,6 +168,7 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
 @media(max-width:760px) { .sun-photo-grid { grid-template-columns:1fr; } }
 
 .lens-position { margin-top:9px }
+#extensionLabel { font-weight:400 }
 .lens-scenarios { border-top:1px solid var(--line); padding-top:10px }
 #lensChallenge p { margin:10px 0 0; font-size:.86rem; color:var(--quiet); line-height:1.55 }
 </style>
@@ -201,7 +202,7 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
         <span><i class="key" style="--swatch:var(--image)"></i>像</span>
         <span><i class="key" style="--swatch:var(--ray1)"></i>平行主光轴的光线</span>
         <span><i class="key" style="--swatch:var(--ray2)"></i>经过光心的光线</span>
-        <span id="virtualKey" hidden><i class="key dash"></i>反向延长线</span>
+        <span id="virtualKey" hidden><i class="key dash"></i><b id="extensionLabel">反向延长线</b></span>
       </div>
       <div class="tools">
         <button id="play" type="button" aria-pressed="true">暂停动画</button>
@@ -396,7 +397,7 @@ const canvas = byId('diagram');
 const ctx = canvas.getContext('2d');
 const lensButtons = [...document.querySelectorAll('[data-lens]')];
 const presets = [...document.querySelectorAll('[data-distance]')];
-const H = 5.5;
+const H = 4.1;
 const rail = 110;
 const minimum = {object:2, lens:5, screen:7};
 const maximum = {object:103, lens:106, screen:108};
@@ -438,8 +439,10 @@ function update() {
   byId('measure').textContent = Number.isFinite(v) ?
     '物距 '+cm(u)+'　·　像距 '+cm(Math.abs(v))+'　·　像位置 '+cm(at)+'　·　焦距 '+cm(Math.abs(f)) :
     '物距 '+cm(u)+'　·　像在无穷远，光屏上无清晰的像';
-  byId('virtualKey').style.display = v < 0 ? '' : 'none';
-  byId('virtualKey').hidden = v >= 0;
+  const hasExtension=v<0 || (state.showScreen && real && at>state.screen+.22);
+  byId('virtualKey').style.display=hasExtension ? '' : 'none';
+  byId('virtualKey').hidden=!hasExtension;
+  byId('extensionLabel').textContent=v<0 ? '反向延长线' : '光屏后方的光路延长线';
   lensButtons.forEach(button => button.setAttribute('aria-pressed', (button.dataset.lens === 'convex') === state.convex));
   presets.forEach(button => button.setAttribute('aria-pressed', Math.abs(Number(button.dataset.distance)*state.focal/10-u)<.06));
   byId('play').textContent = state.animate ? '暂停动画' : '播放动画';
