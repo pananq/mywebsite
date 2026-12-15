@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>透镜与相机实验室 · 八年级物理</title>
+<style>
+:root {
+  --paper:#f7f6ef; --card:#fffef9; --ink:#172e33; --quiet:#526668;
+  --line:#dce3da; --green:#17654e; --mint:#e4f1e5; --dark:#10282e;
+  --object:#ffc566; --image:#a4f4bd; --ray1:#62e5eb; --ray2:#ffad87;
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink) }
+button, input { font:inherit }
+button { cursor:pointer }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline:3px solid #438e74; outline-offset:3px;
+}
+button:disabled { cursor:default; opacity:.48 }
+main { max-width:1320px; margin:auto; padding:30px clamp(16px,4vw,58px) 36px }
+.masthead { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:20px }
+.subject { color:var(--green); font-size:.82rem; font-weight:760; letter-spacing:.13em }
+h1 { font-size:clamp(2rem,4vw,3.35rem); line-height:1.1; margin:8px 0 9px; letter-spacing:-.05em }
+.masthead p { margin:0; color:var(--quiet); font-size:.98rem }
+.segment { display:inline-flex; gap:4px; border:1px solid #d3dfd5; background:#e9efe6; border-radius:13px; padding:4px; flex:none }
+.segment button { border:0; background:transparent; border-radius:9px; padding:9px 16px; color:var(--quiet); font-weight:720; white-space:nowrap }
+.segment button[aria-pressed="true"] { background:var(--card); color:var(--green); box-shadow:0 1px 3px #173a2e1a }
+.lab { border-radius:22px; background:var(--dark); color:#fff; overflow:hidden; box-shadow:0 12px 30px #1b3c311a }
+.lab-top { display:flex; gap:10px 20px; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:13px 20px; border-bottom:1px solid #2c474c }
+.legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px 15px; color:#e1edeb; font-size:.81rem }
+.legend span { display:inline-flex; gap:7px; align-items:center; white-space:nowrap }
+.key { width:9px; height:9px; border-radius:50%; background:var(--swatch); flex:none }
+.key.dash { width:15px; height:0; border-top:2px dashed #e1edeb; border-radius:0 }
+.tools { display:flex; gap:7px }
+.tools button { background:#1f3c42; border:1px solid #426169; color:#eff9f7; border-radius:8px; padding:6px 11px; white-space:nowrap; font-size:.82rem }
+.tools button:hover, .tools button[aria-pressed="true"] { background:#36565c }
+canvas { display:block; width:100%; height:clamp(310px,33vw,400px); touch-action:pan-y }
+.control-panel { padding:17px 20px 20px; border:1px solid var(--line); background:var(--card); border-radius:17px; margin-top:15px }
+.control-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(238px,.44fr); gap:22px; align-items:center }
+.measurer { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:.89rem; font-weight:700 }
+.measurer output { color:var(--green); font-variant-numeric:tabular-nums; white-space:nowrap }
+input[type="range"] { display:block; margin:8px 0 0; width:100%; accent-color:var(--green); cursor:pointer }
+.readout { border-left:1px solid var(--line); padding-left:19px; min-width:0 }
+.readout small { display:block; font-size:.76rem; color:var(--quiet); margin-bottom:4px }
+#result { color:var(--green); font-size:clamp(1rem,2vw,1.23rem); font-weight:780; line-height:1.25 }
+#measure { margin-top:5px; color:var(--quiet); font-size:.83rem }
+.presets { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:13px }
+.presets button, #snap { border:1px solid #d3dfd5; background:#f6f9f3; color:var(--ink); border-radius:8px; padding:7px 11px; font-size:.83rem }
+.presets button:hover, #snap:hover:enabled { background:var(--mint) }
+.presets button[aria-pressed="true"] { color:var(--green); background:var(--mint); border-color:#a1c6ae; font-weight:750 }
+.screen-control { border-top:1px solid var(--line); padding-top:14px; margin-top:15px }
+.screen-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:15px; align-items:center }
+#screenNote { color:var(--quiet); margin:9px 0 0; font-size:.87rem }
+.explain { display:grid; grid-template-columns:1.35fr 1fr; gap:15px; margin-top:15px }
+article { border:1px solid var(--line); border-radius:16px; padding:17px 20px; background:var(--card) }
+h2 { font-size:1rem; margin:0 0 7px }
+article p { color:var(--quiet); line-height:1.58; font-size:.89rem; margin:0 }
+.ray1 { color:#076d77 }
+.ray2 { color:#a4492f }
+summary { cursor:pointer; color:var(--green); font-weight:720; font-size:.83rem; width:fit-content; margin-top:9px }
+details p { margin-top:7px }
+main:fullscreen { max-width:none; overflow:auto; background:var(--paper) }
+main:fullscreen canvas { height:clamp(300px,49vh,670px) }
+@media(max-width:760px) {
+  main { padding-top:20px }
+  .masthead { align-items:flex-start; flex-direction:column; gap:13px; margin-bottom:14px }
+  .lab-top { padding:9px 11px; gap:8px }
+  .legend { font-size:.73rem; gap:6px 10px }
+  .control-panel, article { padding:13px }
+  .control-row, .explain { grid-template-columns:1fr; gap:12px }
+  .readout { border-left:0; border-top:1px solid var(--line); padding:10px 0 0 }
+}
+[hidden] { display:none !important }
+.masthead { align-items:center }
+.mode-nav { margin-bottom:15px }
+.lens-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px }
+.lens-heading p { margin:0; color:var(--quiet); font-size:.93rem }
+.camera-body { color:#eff9f7; background:var(--dark); border:1px solid #274249; border-radius:22px; overflow:hidden; box-shadow:0 12px 30px #1b3c311a }
+.camera-top { display:flex; justify-content:space-between; gap:14px; align-items:center; padding:14px 20px }
+.camera-top h2 { margin:0 }
+.camera-top p { color:#bed2d3; font-size:.79rem; margin:5px 0 0 }
+.dark-button { white-space:nowrap; background:#1f3c42; border:1px solid #426169; color:#eff9f7; border-radius:8px; padding:6px 9px; font-size:.78rem }
+.dark-button:hover, .dark-button[aria-pressed="true"] { background:#36565c }
+.camera-displays { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:12px; padding:0 20px }
+.camera-diagram, .viewfinder { min-width:0; border-radius:12px; background:#0b1e23; border:1px solid #345258; overflow:hidden }
+#cameraDiagram { height:100%; min-height:240px }
+.viewfinder { padding:9px 10px 0 }
+.finder-head { display:flex; justify-content:space-between; gap:5px; align-items:center; margin-bottom:8px; font-size:.82rem }
+.finder-window { overflow:hidden; border-radius:7px; background:#7faeab; aspect-ratio:3 / 2 }
+#cameraScene { height:100%; touch-action:auto }
+#cameraStatus { color:#ffd398; font-size:.82rem; margin:8px 0 10px; min-height:1.2em }
+#cameraStatus.sharp { color:#a4f4bd }
+.camera-legend { padding:10px 20px }
+.camera-controls { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #355358; background:#172f35 }
+.camera-control { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:14px; padding:14px 20px }
+.camera-control + .camera-control { border-left:1px solid #355358 }
+.dial { width:76px; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; border:1px solid #547076; background:repeating-conic-gradient(#253d43 0 6deg,#56747a 6deg 9deg); cursor:grab; touch-action:none; user-select:none }
+.dial:active { cursor:grabbing }
+.dial-face { position:relative; display:grid; place-items:center; width:76%; aspect-ratio:1; border:1px solid #728b8f; border-radius:50%; background:#12282e; transform:rotate(var(--angle,0deg)); pointer-events:none }
+.dial-face i { position:absolute; width:4px; height:12px; top:4px; border-radius:3px; background:#ffc566 }
+.dial[data-dial="focus"] .dial-face i { background:#a4f4bd }
+.dial-face span { transform:rotate(calc(-1 * var(--angle,0deg))); color:#e2eceb; font-size:.75rem }
+.dial-info label { display:flex; justify-content:space-between; gap:5px; align-items:center }
+.dial-info output { white-space:nowrap; font-variant-numeric:tabular-nums; color:#ffc566 }
+.camera-control + .camera-control output { color:#a4f4bd }
+.dial-info p { color:#bed2d3; font-size:.79rem; margin:4px 0 0; line-height:1.4 }
+.dial-info input { accent-color:#aecdbf }
+.camera-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; align-items:center }
+.camera-actions button { border:1px solid #a1c6ae; background:var(--mint); border-radius:8px; color:var(--green); font-size:.85rem; padding:8px 11px }
+.camera-actions button:hover { background:#cfebd6 }
+@media(max-width:760px) {
+  .masthead { align-items:flex-start }
+  .lens-heading { align-items:flex-start; flex-direction:column }
+  .camera-displays { grid-template-columns:1fr; padding:0 12px }
+  .camera-top, .camera-legend { padding-left:12px; padding-right:12px }
+  #cameraDiagram { height:222px; min-height:0 }
+  .camera-control { gap:8px; padding:10px 9px }
+  .dial { width:49px }
+  .dial-info label { flex-wrap:wrap; gap:0 6px }
+  .dial-face i { height:8px; top:3px; width:3px }
+  .camera-control { align-items:start }
+  .camera-actions { grid-template-columns:1fr 1fr }
+  .camera-actions > div { grid-column:1/-1 }
+}
+@media(max-width:390px) {
+  .camera-controls { grid-template-columns:1fr }
+  .camera-control + .camera-control { border-left:0; border-top:1px solid #355358 }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div>
+      <div class="subject">八年级物理 · 光学</div>
+      <h1>透镜与相机实验室</h1>
+    </div>
+  </header>
+  <nav class="mode-nav segment" aria-label="切换实验">
+    <button type="button" id="lensMode" aria-pressed="true" aria-controls="lensView">透镜成像原理</button>
+    <button type="button" id="cameraMode" aria-pressed="false" aria-controls="cameraView">相机原理</button>
+  </nav>
+  <section id="lensView" aria-label="透镜成像原理">
+    <div class="lens-heading">
+      <p>拖动黄色箭头，观察光线如何成像。</p>
+    <div class="segment" role="group" aria-label="透镜类型">
+      <button type="button" data-lens="convex" aria-pressed="true">凸透镜</button>
+      <button type="button" data-lens="concave" aria-pressed="false">凹透镜</button>
+    </div>
+    </div>
+
+  <section class="lab" id="lab" aria-label="光路实验">
+    <div class="lab-top">
+      <div class="legend" aria-label="图例">
+        <span><i class="key" style="--swatch:var(--object)"></i>物体</span>
+        <span><i class="key" style="--swatch:var(--image)"></i>像</span>
+        <span><i class="key" style="--swatch:var(--ray1)"></i>平行主光轴的光线</span>
+        <span><i class="key" style="--swatch:var(--ray2)"></i>经过光心的光线</span>
+        <span id="virtualKey" hidden><i class="key dash"></i>反向延长线</span>
+      </div>
+      <div class="tools">
+        <button id="play" type="button" aria-pressed="true">暂停动画</button>
+        <button id="screenToggle" type="button" aria-pressed="false">放入光屏</button>
+        <button id="full" type="button">全屏</button>
+      </div>
+    </div>
+    <canvas id="diagram" role="img" aria-label="透镜成像光路图">使用下方滑块查看成像结果。</canvas>
+  </section>
+
+  <section class="control-panel" aria-label="实验控制">
+    <div class="control-row">
+      <div>
+        <label class="measurer" for="distance"><span>物距 <i>u</i>　<small>透镜到物体的距离</small></span><output id="u" for="distance">30.0 cm</output></label>
+        <input id="distance" type="range" min="5" max="45" step="0.1" value="30">
+      </div>
+      <div class="readout" aria-live="polite">
+        <small>成像结果</small>
+        <div id="result"></div>
+        <div id="measure"></div>
+      </div>
+    </div>
+    <div class="presets" role="group" aria-label="典型物体位置">
+      <button type="button" data-distance="30"><i>u</i> &gt; 2<i>f</i></button>
+      <button type="button" data-distance="20"><i>u</i> = 2<i>f</i></button>
+      <button type="button" data-distance="15"><i>f</i> &lt; <i>u</i> &lt; 2<i>f</i></button>
+      <button type="button" data-distance="10"><i>u</i> = <i>f</i></button>
+      <button type="button" data-distance="6"><i>u</i> &lt; <i>f</i></button>
+    </div>
+    <div class="screen-control" id="screenControls" hidden>
+      <div class="screen-row">
+        <div>
+          <label class="measurer" for="screenDistance"><span>光屏到透镜的距离</span><output id="s" for="screenDistance">25.0 cm</output></label>
+          <input id="screenDistance" type="range" min="4" max="45" step="0.1" value="25">
+        </div>
+        <button id="snap" type="button">移到成像处</button>
+      </div>
+      <p id="screenNote" role="status"></p>
+    </div>
+  </section>
+
+  <section class="explain" aria-label="课堂讲解">
+    <article>
+      <h2 id="rayHeading">两条光线怎么画？</h2>
+      <p id="rule"></p>
+    </article>
+    <article>
+      <h2>光屏能接到什么像？</h2>
+      <p>选“凸透镜”，先把物距设为 30 cm，找到清晰的像。再把物体移到焦点以内。预测移动光屏还能不能接到清晰的像。</p>
+      <details><summary>查看答案</summary><p>焦点以内形成正立、放大的虚像。两条折射光线实际在发散，它们的反向延长线相交，所以光屏接不到虚像。</p></details>
+    </article>
+  </section>
+  </section>
+  <section id="cameraView" hidden aria-label="相机原理">
+    <div class="camera-body">
+      <div class="camera-top">
+        <div><h2>相机剖面</h2><p>追踪小箭头尖端发出的光。图中压缩了物距，并放大箭头以便观察。</p></div>
+        <button class="dark-button" id="cameraPlay" type="button" aria-pressed="true">暂停光线动画</button>
+      </div>
+      <div class="camera-displays">
+        <div class="camera-diagram"><canvas id="cameraDiagram" role="img" aria-label="相机内部光路示意图"></canvas></div>
+        <div class="viewfinder">
+          <div class="finder-head"><b id="finderTitle">取景画面</b><button type="button" id="flipImage" class="dark-button" aria-pressed="false">看底片上的像</button></div>
+          <div class="finder-window"><canvas id="cameraScene" role="img" aria-label="小箭头取景模拟"></canvas></div>
+          <p id="cameraStatus" role="status"></p>
+        </div>
+      </div>
+      <div class="camera-legend legend">
+        <span><i class="key" style="--swatch:#62e5eb"></i>来自物体同一点的光</span>
+        <span><i class="key" style="--swatch:#ffc566"></i>被摄物体</span>
+        <span><i class="key" style="--swatch:#a4f4bd"></i>倒立的像</span>
+        <span><i class="key" style="--swatch:#e1c2ff"></i>底片／传感器</span>
+      </div>
+      <div class="camera-controls">
+        <div class="camera-control">
+          <div class="dial" data-dial="zoom" aria-hidden="true"><div class="dial-face"><i></i><span>mm</span></div></div>
+          <div class="dial-info">
+            <label for="zoomRing"><b>变焦环</b> <output id="zoomValue" for="zoomRing"></output></label>
+            <p>改变镜头焦距 <i>f</i>。看剖面里的透镜形状和焦点 <i>F</i> 一起变化。</p>
+            <input type="range" id="zoomRing" min="24" max="100" value="50" step="1" aria-label="变焦环，镜头焦距">
+          </div>
+        </div>
+        <div class="camera-control">
+          <div class="dial" data-dial="focus" aria-hidden="true"><div class="dial-face"><i></i><span>mm</span></div></div>
+          <div class="dial-info">
+            <label for="focusRing"><b>对焦环</b> <output id="focusValue" for="focusRing"></output></label>
+            <p>移动镜头，改变镜头到底片的距离。</p>
+            <input type="range" id="focusRing" min="20" max="145" value="51.8" step="0.1" aria-label="对焦环，镜头到底片的距离">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="control-panel camera-actions">
+      <div>
+        <label class="measurer" for="subjectDistance"><span>相机到物体的距离</span><output id="subjectValue" for="subjectDistance"></output></label>
+        <input type="range" id="subjectDistance" min="50" max="300" value="150" step="1">
+      </div>
+      <button type="button" id="autoFocus">自动对焦</button>
+      <button type="button" id="cameraReset">重置相机</button>
+    </div>
+    <section class="explain" aria-label="相机课堂讲解">
+      <article>
+        <h2>同一个物体，两种操作</h2>
+        <p>先把焦距调到 85 mm，再转对焦环，让光线重新在底片上汇聚。比较 50 mm 和 85 mm 对焦清楚后的画面。接着保持 85 mm，把物体移近或移远，再试一次对焦。</p>
+      </article>
+      <article>
+        <h2>相机怎样拍下清晰的照片？</h2>
+        <p>底片固定在机身后部。图中的单片凸透镜代表整组镜头，短焦时画得更鼓，长焦时画得更平。实际的变焦镜头通过改变镜组之间的位置来改变焦距。</p>
+      </article>
+    </section>
+  </section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const canvas = byId('diagram');
+const ctx = canvas.getContext('2d');
+const lensButtons = [...document.querySelectorAll('[data-lens]')];
+const presets = [...document.querySelectorAll('[data-distance]')];
+const F = 10;
+const H = 5.5;
+const extent = 47;
+const colors = { object:'#ffc566', image:'#a4f4bd', ray1:'#62e5eb', ray2:'#ffad87',
+  grid:'#1c383e', axis:'#759296', text:'#b7cecf', lens:'#8abdc8', screen:'#e1c2ff' };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const state = { convex:true, u:30, screen:25, showScreen:false, animate:!reducedMotion.matches };
+let view, frameId, drag;
+
+function optics() {
+  const f = state.convex ? F : -F;
+  const v = state.convex && state.u === F ? Infinity : f * state.u / (state.u - f);
+  const m = -v / state.u;
+  return { f, v, m, real:Number.isFinite(v) && v > 0, visible:Number.isFinite(v) && Math.abs(v) <= extent };
+}
+const cm = n => Number(n).toFixed(1) + ' cm';
+function update() {
+  const {v, m, real, visible} = optics();
+  const size = Math.abs(Math.abs(m) - 1) < 1e-8 ? '等大' : Math.abs(m) > 1 ? '放大' : '缩小';
+  byId('u').value = cm(state.u);
+  byId('distance').value = state.u;
+  byId('s').value = cm(state.screen);
+  byId('screenDistance').value = state.screen;
+  byId('result').textContent = !Number.isFinite(v) ? '折射光线平行' :
+    (real ? '倒立' : '正立') + ' · ' + size + ' · ' + (real ? '实像' : '虚像');
+  byId('measure').textContent = Number.isFinite(v) ?
+    (real ? '透镜右侧 ' : '透镜左侧 ') + cm(Math.abs(v)) + '　·　焦距 10 cm' :
+    '像在无穷远，有限距离的光屏上无清晰的像';
+  byId('virtualKey').style.display = v < 0 ? '' : 'none';
+  byId('virtualKey').hidden = v >= 0;
+  lensButtons.forEach(button => button.setAttribute('aria-pressed', (button.dataset.lens === 'convex') === state.convex));
+  presets.forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.distance) === state.u));
+  byId('play').textContent = state.animate ? '暂停动画' : '播放动画';
+  byId('play').setAttribute('aria-pressed', state.animate);
+  byId('screenToggle').textContent = state.showScreen ? '移走光屏' : '放入光屏';
+  byId('screenToggle').setAttribute('aria-pressed', state.showScreen);
+  byId('screenControls').hidden = !state.showScreen;
+  byId('snap').disabled = !(real && v <= 45);
+  const difference = state.screen - v;
+  if (state.showScreen) {
+    byId('screenNote').textContent = !real ? (v < 0 ?
+      '光屏接不到虚像。虚像在折射光线的反向延长线交点。' :
+      '光线平行，沿主光轴移动光屏也找不到清晰的像。') :
+      v > 45 ? '像在光屏可移动的范围之外。试着把物体移离焦点。' :
+      Math.abs(difference) <= .055 ? '光屏接到清晰的像。两条光线在光屏上汇聚。' :
+      '光屏上的像模糊。试试把光屏' + (difference < 0 ? '移远一点。' : '移近一点。');
+  }
+  byId('rule').innerHTML = state.convex ?
+    '平行于主光轴的光，经透镜折射后通过右侧焦点 <i>F</i>。经过光心 <i>O</i> 的光沿原方向传播。两条折射光线的交点是箭头尖的像点。形成虚像时，交点在虚线的延长方向上。' :
+    '平行于主光轴的光经透镜折射后向外发散，它的反向延长线经过左侧焦点 <i>F</i>。经过光心 <i>O</i> 的光沿原方向传播。两条反向延长线的交点给出正立、缩小的虚像。';
+  canvas.setAttribute('aria-label', '物距 ' + cm(state.u) + '。' + byId('result').textContent + '。' +
+    byId('measure').textContent + (Number.isFinite(v) && !visible ? '，像在图外。' : '。'));
+  queueDraw();
+}
+
+function resize() {
+  const {width, height} = canvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const compact = width < 570;
+  view = { width, height, compact, cx:width/2, cy:height*.51,
+    sx:(width/2 - (compact ? 16 : 42)) / extent, sy:Math.min(height/39, 12) };
+  queueDraw();
+}
+function point(x,y) { return [view.cx + x*view.sx, view.cy - y*view.sy]; }
+function line(x1,y1,x2,y2,color,width=1,dash=[]) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(x1,y1);
+  ctx.lineTo(x2,y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function worldLine(x1,y1,x2,y2,color,width,dash) {
+  line(...point(x1,y1), ...point(x2,y2), color, width, dash);
+}
+function dot(x,y,r,color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+}
+function label(message,x,y,color=colors.text,align='center',weight=500) {
+  ctx.font = weight + ' ' + (view.compact ? 12 : 14) + 'px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(message,x,y);
+}
+function arrow(x, height, color, title, dashed=false) {
+  const [px,base] = point(x,0);
+  const [,naturalTip] = point(x,height);
+  const tip = Math.min(view.height-29, Math.max(28,naturalTip));
+  const dir = Math.sign(base-tip);
+  const arrowSize = Math.min(view.compact ? 7 : 9, Math.abs(tip-base)*.36);
+  line(px,base,px,tip,color,3.4,dashed ? [5,4] : []);
+  if (tip === naturalTip) {
+    ctx.beginPath();
+    ctx.moveTo(px,tip);
+    ctx.lineTo(px-arrowSize,tip+dir*arrowSize*1.55);
+    ctx.lineTo(px+arrowSize,tip+dir*arrowSize*1.55);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  const labelY = tip - dir*15;
+  label(tip === naturalTip ? title : title + '（部分在图外）',
+    Math.min(view.width-10, Math.max(10,px)), labelY, color,
+    px < 45 ? 'left' : px > view.width-45 ? 'right' : 'center', 750);
+}
+function drawLens() {
+  const {cx,cy,sy} = view;
+  const half = 13*sy;
+  const w = view.compact ? 12 : 19;
+  ctx.beginPath();
+  if (state.convex) {
+    ctx.moveTo(cx,cy-half);
+    ctx.bezierCurveTo(cx+w,cy-half*.7,cx+w,cy+half*.7,cx,cy+half);
+    ctx.bezierCurveTo(cx-w,cy+half*.7,cx-w,cy-half*.7,cx,cy-half);
+  } else {
+    ctx.moveTo(cx-w*.65,cy-half);
+    ctx.lineTo(cx+w*.65,cy-half);
+    ctx.quadraticCurveTo(cx-w*.30,cy,cx+w*.65,cy+half);
+    ctx.lineTo(cx-w*.65,cy+half);
+    ctx.quadraticCurveTo(cx+w*.30,cy,cx-w*.65,cy-half);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#264c55';
+  ctx.strokeStyle = colors.lens;
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+  label(state.convex ? '凸透镜' : '凹透镜',cx,cy-half-14,colors.lens);
+}
+function drawScreen() {
+  const [x] = point(state.screen,0);
+  const top = 20;
+  const bottom = view.height - 43;
+  line(x,top,x,bottom,colors.screen,1.5,[6,5]);
+  line(x-5,top,x+5,top,colors.screen,2);
+  line(x-5,bottom,x+5,bottom,colors.screen,2);
+  label('光屏',x,bottom+14,colors.screen);
+}
+function pulse(time, source, bend, slope, color) {
+  const interval = 20;
+  const advance = (time*.012) % interval;
+  for (let x=source+advance; x<extent; x+=interval) {
+    const y = x < 0 ? H + (bend-H)*(x-source)/(-source) : bend + slope*x;
+    const [px,py] = point(x,y);
+    dot(px,py,2.8,color);
+  }
+}
+
+function draw(time) {
+  frameId = null;
+  if (!view || byId('lensView').hidden) return;
+  const {width,height,cy} = view;
+  const {f,v,m,real,visible} = optics();
+  ctx.clearRect(0,0,width,height);
+  const backdrop = ctx.createLinearGradient(0,0,width,height);
+  backdrop.addColorStop(0,'#17353a');
+  backdrop.addColorStop(1,'#10252b');
+  ctx.fillStyle = backdrop;
+  ctx.fillRect(0,0,width,height);
+
+  for (let x=-45; x<=45; x+=5) {
+    const [px] = point(x,0);
+    line(px,0,px,height,colors.grid);
+  }
+  for (let y=-20; y<=20; y+=2.5) {
+    const [,py] = point(0,y);
+    line(0,py,width,py,colors.grid);
+  }
+  line(0,cy,width,cy,colors.axis,1.15);
+  label('主光轴',width-9,cy+17,colors.text,'right');
+  drawLens();
+  if (state.showScreen) drawScreen();
+
+  if (v < 0) {
+    const back = Math.max(v,-extent);
+    worldLine(0,H,back,H-H/f*back,colors.ray1,1.7,[6,5]);
+    worldLine(0,0,back,-H/state.u*back,colors.ray2,1.7,[6,5]);
+  }
+  worldLine(-state.u,H,0,H,colors.ray1,2);
+  worldLine(0,H,extent,H-H/f*extent,colors.ray1,2);
+  worldLine(-state.u,H,extent,-H/state.u*extent,colors.ray2,2);
+  if (state.animate) {
+    pulse(time,-state.u,H,-H/f,colors.ray1);
+    pulse(time+280,-state.u,0,-H/state.u,colors.ray2);
+  }
+  for (const [x,name] of [[-20,'2F'],[-10,'F'],[0,'O'],[10,'F'],[20,'2F']]) {
+    const [px] = point(x,0);
+    dot(px,cy,2.7,'#d3e5e4');
+    label(name,px,cy+14);
+  }
+  arrow(-state.u,H,colors.object,'物体');
+  if (visible) arrow(v,m*H,colors.image,real ? '实像' : '虚像',!real);
+  if (Number.isFinite(v) && !visible) {
+    const anchor = real ? width-12 : 12;
+    label(real ? '实像在图外 →' : '← 虚像在图外',anchor,height-17,colors.image,real ? 'right' : 'left',700);
+  }
+  if (state.animate) queueDraw();
+}
+function queueDraw() {
+  if (frameId == null) frameId = requestAnimationFrame(draw);
+}
+function chooseDistance(value) {
+  state.u = value;
+  update();
+}
+function chooseScreen(value) {
+  state.screen = value;
+  update();
+}
+
+byId('distance').addEventListener('input', event => chooseDistance(Number(event.target.value)));
+byId('screenDistance').addEventListener('input', event => chooseScreen(Number(event.target.value)));
+for (const button of lensButtons) button.addEventListener('click', () => {
+  state.convex = button.dataset.lens === 'convex';
+  update();
+});
+for (const button of presets) button.addEventListener('click', () => chooseDistance(Number(button.dataset.distance)));
+byId('play').addEventListener('click', () => { state.animate = !state.animate; update(); });
+reducedMotion.addEventListener('change', event => { state.animate = !event.matches; update(); });
+byId('screenToggle').addEventListener('click', () => { state.showScreen = !state.showScreen; update(); });
+byId('snap').addEventListener('click', () => chooseScreen(Math.round(optics().v*10)/10));
+const full = byId('full');
+full.hidden = !document.fullscreenEnabled;
+full.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.querySelector('main').requestFullscreen();
+  } catch { full.hidden = true; }
+});
+document.addEventListener('fullscreenchange', () => {
+  full.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+});
+
+function coords(event) {
+  const rect = canvas.getBoundingClientRect();
+  return [event.clientX-rect.left,event.clientY-rect.top];
+}
+function targetAt(event) {
+  if (!view) return null;
+  const [x,y] = coords(event);
+  if (Math.abs(x-point(-state.u,0)[0]) < 24 && y > view.cy-H*view.sy-23 && y < view.cy+18) return 'object';
+  if (state.showScreen && Math.abs(x-point(state.screen,0)[0]) < 16) return 'screen';
+  return null;
+}
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  const target = targetAt(event);
+  if (!target) return;
+  drag = { target, id:event.pointerId };
+  canvas.setPointerCapture(event.pointerId);
+  canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', event => {
+  if (!drag) {
+    canvas.style.cursor = targetAt(event) ? 'grab' : '';
+    return;
+  }
+  if (event.pointerId !== drag.id) return;
+  const [x] = coords(event);
+  const distance = (x-view.cx)/view.sx;
+  if (drag.target === 'screen') chooseScreen(Math.round(Math.max(4,Math.min(45,distance))*10)/10);
+  else chooseDistance(Math.round(Math.max(5,Math.min(45,-distance))*10)/10);
+});
+function release(event) {
+  if (drag && event.pointerId === drag.id) {
+    drag = null;
+    canvas.style.cursor = '';
+  }
+}
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('lostpointercapture', release);
+new ResizeObserver(resize).observe(canvas);
+resize();
+update();
+</script>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const lensView = get('lensView');
+  const cameraView = get('cameraView');
+  const diagram = get('cameraDiagram');
+  const scene = get('cameraScene');
+  const rayCtx = diagram.getContext('2d');
+  const sceneCtx = scene.getContext('2d');
+  const zoom = get('zoomRing');
+  const focus = get('focusRing');
+  const subject = get('subjectDistance');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rays = [-10, 0, 10];
+  const objectHeight = 56;
+  const font = '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  let paused = motion.matches;
+  let inverted = false;
+  let frame = null;
+  let rayView, sceneView, model;
+
+  function openMode(camera) {
+    cameraView.hidden = !camera;
+    lensView.hidden = camera;
+    get('lensMode').setAttribute('aria-pressed', !camera);
+    get('cameraMode').setAttribute('aria-pressed', camera);
+    if (camera) resizeCamera();
+  }
+  get('lensMode').addEventListener('click', () => openMode(false));
+  get('cameraMode').addEventListener('click', () => openMode(true));
+
+  function calculate() {
+    const f = Number(zoom.value);
+    const spacing = Number(focus.value);
+    const distance = Number(subject.value) * 10;
+    const u = distance - spacing;
+    const v = f * u / (u - f);
+    return { f, spacing, distance, u, v, error:v - spacing };
+  }
+  function fit(canvas, context) {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return null;
+    const ratio = Math.min(devicePixelRatio || 1,2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio,0,0,ratio,0,0);
+    return { width, height };
+  }
+  function resizeCamera() {
+    if (cameraView.hidden) return;
+    rayView = fit(diagram,rayCtx);
+    sceneView = fit(scene,sceneCtx);
+    updateCamera();
+  }
+  function updateDial(type, input) {
+    const fraction = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
+    cameraView.querySelector('[data-dial="' + type + '"]').style.setProperty('--angle', (-135 + fraction*270) + 'deg');
+  }
+  function updateCamera() {
+    model = calculate();
+    const { f, spacing, distance, error } = model;
+    get('zoomValue').value = f + ' mm';
+    get('focusValue').value = spacing.toFixed(1) + ' mm';
+    get('subjectValue').value = distance / 10 + ' cm';
+    const sharp = Math.abs(error) <= .2;
+    const status = get('cameraStatus');
+    status.classList.toggle('sharp', sharp);
+    status.textContent = sharp ? '清晰 · 光线在底片上汇聚' :
+      error > 0 ? '失焦 · 光线会在底片后方汇聚' : '失焦 · 光线在到达底片前就已汇聚';
+    diagram.setAttribute('aria-label','相机光路。光心到焦点 F 的距离即焦距，为 ' + f + ' 毫米。镜头到底片 ' +
+      spacing.toFixed(1) + ' 毫米。' + status.textContent);
+    get('cameraPlay').textContent = paused ? '播放光线动画' : '暂停光线动画';
+    get('cameraPlay').setAttribute('aria-pressed', !paused);
+    get('flipImage').textContent = inverted ? '返回正立取景' : '看底片上的像';
+    get('flipImage').setAttribute('aria-pressed', inverted);
+    get('finderTitle').textContent = inverted ? '底片上的倒立实像' : '取景画面';
+    scene.setAttribute('aria-label', inverted ? '倒立的小箭头实像' : '正立显示的小箭头取景画面');
+    updateDial('zoom',zoom);
+    updateDial('focus',focus);
+    if (!cameraView.hidden && sceneView) drawScene();
+    requestRays();
+  }
+  function requestRays() {
+    if (frame === null && rayView && !cameraView.hidden) frame = requestAnimationFrame(drawRays);
+  }
+  function drawRays(time) {
+    frame = null;
+    if (cameraView.hidden) return;
+    const { width, height } = rayView;
+    const { f, spacing, u, v, error } = model;
+    const compact = width < 520;
+    const left = compact ? 56 : 84;
+    const xMin = -165;
+    const xMax = 108;
+    const scaleX = (width-left-12)/(xMax-xMin);
+    const x = mm => left+(mm-xMin)*scaleX;
+    const center = height*.49;
+    const scaleY = height/58;
+    const y = mm => center-mm*scaleY;
+    const lens = -spacing;
+    const lensX = x(lens);
+    const sensorX = x(0);
+    const objectX = left*.43;
+    const objectTip = y(12);
+    const imageHeight = -Math.min(13,Math.max(5,objectHeight*v/u));
+    const aimed = Math.abs(error) <= .2;
+    const imageX = aimed ? sensorX : x(Math.min(error,xMax-2));
+    const imageTip = y(imageHeight);
+    const c = rayCtx;
+    function stroke(x1,y1,x2,y2,color,thickness=1,dash=[]) {
+      c.beginPath();
+      c.setLineDash(dash);
+      c.strokeStyle = color;
+      c.lineWidth = thickness;
+      c.moveTo(x1,y1);
+      c.lineTo(x2,y2);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    function write(text,px,py,color) {
+      c.font = '600 ' + (compact ? 11 : 13) + 'px ' + font;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = color;
+      c.fillText(text,px,py);
+    }
+    function ball(px,py,r,color) {
+      c.beginPath();
+      c.arc(px,py,r,0,Math.PI*2);
+      c.fillStyle = color;
+      c.fill();
+    }
+    function drawArrow(px, tip, color, dashed=false) {
+      const direction = Math.sign(tip-center);
+      const wing = Math.min(6,Math.abs(tip-center)/3);
+      stroke(px,center,px,tip,color,3,dashed ? [4,3] : []);
+      c.beginPath();
+      c.moveTo(px,tip);
+      c.lineTo(px-wing,tip-direction*wing*1.5);
+      c.lineTo(px+wing,tip-direction*wing*1.5);
+      c.closePath();
+      c.fillStyle = color;
+      c.fill();
+    }
+    c.clearRect(0,0,width,height);
+    c.fillStyle = '#112a30';
+    c.fillRect(0,0,width,height);
+    for (let mm=-160; mm<=100; mm+=20) stroke(x(mm),0,x(mm),height,'#203e44');
+    for (let mm=-25; mm<=25; mm+=5) stroke(0,y(mm),width,y(mm),'#203e44');
+    stroke(0,center,width,center,'#557379',1,[5,6]);
+    stroke(left-9,center+5,left-4,center-5,'#a8bfc0',1.5);
+    stroke(left-2,center+5,left+3,center-5,'#a8bfc0',1.5);
+    const bodyEnd = x(4);
+    const bodyStart = x(Math.min(-103,lens-6));
+    c.fillStyle = '#273e4950';
+    c.fillRect(bodyStart,y(18),bodyEnd-bodyStart,y(-18)-y(18));
+    stroke(bodyStart,y(18),bodyEnd,y(18),'#5c6f7e',1.2);
+    stroke(bodyStart,y(-18),bodyEnd,y(-18),'#5c6f7e',1.2);
+    stroke(bodyEnd,y(18),bodyEnd,y(-18),'#5c6f7e',1.2);
+
+    // At fixed glass and aperture, a stronger curvature represents a shorter focal length.
+    const strongest = 1 / Number(zoom.min);
+    const weakest = 1 / Number(zoom.max);
+    const curvature = (1/f - weakest)/(strongest - weakest);
+    const edge = (compact ? 6 : 8) + curvature*(compact ? 19 : 29);
+    c.beginPath();
+    c.moveTo(lensX,y(17));
+    c.bezierCurveTo(lensX+edge,y(10),lensX+edge,y(-10),lensX,y(-17));
+    c.bezierCurveTo(lensX-edge,y(-10),lensX-edge,y(10),lensX,y(17));
+    c.fillStyle = '#305766';
+    c.fill();
+    c.strokeStyle = '#a4d4df';
+    c.lineWidth = 1.7;
+    c.stroke();
+    stroke(sensorX,y(16),sensorX,y(-16),'#e1c2ff',3);
+    const intercepts = [];
+    for (const h of rays) {
+      const lensY = y(h);
+      const xToImage = aimed ? sensorX-lensX : v*scaleX;
+      const rayY = px => lensY+(imageTip-lensY)*(px-lensX)/xToImage;
+      stroke(objectX,objectTip,lensX,lensY,'#62e5eb',1.6);
+      stroke(lensX,lensY,sensorX,rayY(sensorX),'#62e5eb',1.6);
+      if (error > .2) stroke(sensorX,rayY(sensorX),imageX,rayY(imageX),'#62e5eb99',1.5,[5,4]);
+      intercepts.push(rayY(sensorX));
+      if (!paused) {
+        for (let px=objectX+(time*.055)%33; px<sensorX; px+=33) {
+          const py = px < lensX ? objectTip+(lensY-objectTip)*(px-objectX)/(lensX-objectX) : rayY(px);
+          ball(px,py,2.1,'#c7fcff');
+        }
+      }
+    }
+    const focal = x(lens+f);
+    const rulerY = y(21);
+    const rulerColor = '#a9d9f5';
+    stroke(lensX,y(17),lensX,rulerY,rulerColor,1);
+    stroke(focal,center,focal,rulerY,'#a9d9f58c',1,[3,4]);
+    stroke(lensX,rulerY,focal,rulerY,rulerColor,1.4);
+    stroke(lensX,rulerY-4,lensX,rulerY+4,rulerColor,1.4);
+    stroke(focal,rulerY-4,focal,rulerY+4,rulerColor,1.4);
+    const caption = 'f = ' + f + ' mm';
+    const captionX = (lensX+focal)/2;
+    const captionY = y(16.5);
+    c.fillStyle = '#112a30';
+    c.fillRect(captionX-38,captionY-8,76,16);
+    write(caption,captionX,captionY,rulerColor);
+    ball(focal,center,3,rulerColor);
+    write('F',focal+8,center-10,rulerColor);
+    drawArrow(objectX,objectTip,'#ffc566');
+    ball(objectX,objectTip,3,'#fff0c0');
+    write('物体',objectX,center+15,'#ffc566');
+    if (aimed) {
+      drawArrow(sensorX,imageTip,'#a4f4bd');
+      ball(sensorX,imageTip,3,'#d6ffe5');
+    } else {
+      stroke(sensorX,Math.min(...intercepts),sensorX,Math.max(...intercepts),'#e1c2ff99',5);
+      for (const py of intercepts) ball(sensorX,py,2.3,'#efdfff');
+      if (error <= xMax-2) drawArrow(imageX,imageTip,'#a4f4bd',error>0);
+    }
+    stroke(imageX,center-5,imageX,y(22),'#a4f4bd',1,[4,4]);
+    write(error <= xMax-2 ? '倒立的像' : '像在图外 →',
+      Math.max(48,Math.min(width-48,imageX)),y(25),'#a4f4bd');
+    write('镜头',Math.max(22,lensX),y(-22),'#a4d4df');
+    write('底片',sensorX,y(-22),'#e1c2ff');
+    if (error > .2) write('虚线为光路延长',x(52),y(-26),'#bed2d3');
+    if (!paused) requestRays();
+  }
+  function drawScene() {
+    const {width,height} = sceneView;
+    const {spacing,u,v,error} = model;
+    const pixelPerMm = width/36;
+    const fieldScale = pixelPerMm*spacing/u;
+    const blurRadius = Math.abs(error) > .2 ? Math.min(12,12*Math.abs(1-spacing/v)*pixelPerMm*.57) : 0;
+    scene.style.filter = 'blur(' + blurRadius.toFixed(2) + 'px)';
+    scene.style.transform = 'rotate(' + (inverted ? 180 : 0) + 'deg) scale(' +
+      (1+blurRadius*4/Math.min(width,height)).toFixed(3) + ')';
+    const c = sceneCtx;
+    c.fillStyle = '#e9e8d7';
+    c.fillRect(0,0,width,height);
+    c.save();
+    c.translate(width/2,height/2);
+    c.scale(fieldScale,fieldScale);
+    const halfWidth = width/(2*fieldScale);
+    const halfHeight = height/(2*fieldScale);
+    c.lineWidth = 1/fieldScale;
+    c.strokeStyle = '#ced3c1';
+    c.beginPath();
+    for (let x=-Math.floor(halfWidth/35)*35; x<=halfWidth; x+=35) {
+      c.moveTo(x,-halfHeight);
+      c.lineTo(x,halfHeight);
+    }
+    for (let y=-Math.floor(halfHeight/35)*35; y<=halfHeight; y+=35) {
+      c.moveTo(-halfWidth,y);
+      c.lineTo(halfWidth,y);
+    }
+    c.stroke();
+    c.fillStyle = '#a9472c';
+    c.beginPath();
+    c.moveTo(0,-objectHeight);
+    c.lineTo(19,-31);
+    c.lineTo(6,-31);
+    c.lineTo(6,0);
+    c.lineTo(-6,0);
+    c.lineTo(-6,-31);
+    c.lineTo(-19,-31);
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#ffca65';
+    c.beginPath();
+    c.arc(0,-objectHeight+4,3.5,0,Math.PI*2);
+    c.fill();
+    c.restore();
+  }
+  function connectDial(dial, input) {
+    let turn;
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const step = Number(input.step);
+    const travelPerTurn = input === focus ? 45 : (max-min)*4/3;
+    function angle(event) {
+      const rect = dial.getBoundingClientRect();
+      return Math.atan2(event.clientY-rect.top-rect.height/2, event.clientX-rect.left-rect.width/2);
+    }
+    dial.addEventListener('pointerdown',event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      turn = { id:event.pointerId, angle:angle(event), value:Number(input.value) };
+      dial.setPointerCapture(event.pointerId);
+    });
+    dial.addEventListener('pointermove',event => {
+      if (!turn || turn.id !== event.pointerId) return;
+      const next = angle(event);
+      const delta = (next-turn.angle+3*Math.PI)%(2*Math.PI)-Math.PI;
+      turn.angle = next;
+      turn.value = Math.max(min,Math.min(max,turn.value + delta*travelPerTurn/(2*Math.PI)));
+      input.value = Math.round(turn.value/step)*step;
+      updateCamera();
+    });
+    dial.addEventListener('lostpointercapture', () => { turn = null; });
+  }
+  connectDial(cameraView.querySelector('[data-dial="zoom"]'),zoom);
+  connectDial(cameraView.querySelector('[data-dial="focus"]'),focus);
+  for (const input of [zoom,focus,subject]) input.addEventListener('input',updateCamera);
+  get('autoFocus').addEventListener('click', () => {
+    const {f,distance} = calculate();
+    const best = 2*f/(1+Math.sqrt(1-4*f/distance));
+    focus.value = best.toFixed(1);
+    updateCamera();
+  });
+  get('cameraReset').addEventListener('click', () => {
+    zoom.value = 50;
+    focus.value = 51.8;
+    subject.value = 150;
+    inverted = false;
+    updateCamera();
+  });
+  get('flipImage').addEventListener('click', () => { inverted = !inverted;updateCamera(); });
+  get('cameraPlay').addEventListener('click', () => { paused = !paused;updateCamera(); });
+  motion.addEventListener('change',event => { paused = event.matches;updateCamera(); });
+  const observer = new ResizeObserver(resizeCamera);
+  observer.observe(diagram);
+  observer.observe(scene);
+  updateCamera();
+})();
+</script>
+</body>
+</html>
