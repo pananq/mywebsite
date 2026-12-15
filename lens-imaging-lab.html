@@ -230,7 +230,7 @@ main:fullscreen canvas { height:clamp(300px,49vh,670px) }
   <section id="cameraView" hidden aria-label="相机原理">
     <div class="camera-body">
       <div class="camera-top">
-        <div><h2>相机剖面</h2><p>追踪小箭头尖端发出的光。图中压缩了物距，并放大箭头以便观察。</p></div>
+        <div><h2>相机剖面</h2><p>拖动相机时，机身、镜头与底片一起移动。图中压缩了拍摄距离，并放大箭头以便观察。</p></div>
         <button class="dark-button" id="cameraPlay" type="button" aria-pressed="true">暂停光线动画</button>
       </div>
       <div class="camera-displays">
@@ -680,7 +680,7 @@ update();
     status.textContent = sharp ? '清晰 · 光线在底片上汇聚' :
       error > 0 ? '失焦 · 光线会在底片后方汇聚' : '失焦 · 光线在到达底片前就已汇聚';
     diagram.setAttribute('aria-label','相机光路。光心到焦点 F 的距离即焦距，为 ' + f + ' 毫米。镜头到底片 ' +
-      spacing.toFixed(1) + ' 毫米。' + status.textContent);
+      spacing.toFixed(1) + ' 毫米。底片到物体 ' + distance/10 + ' 厘米。' + status.textContent);
     get('cameraPlay').textContent = paused ? '播放光线动画' : '暂停光线动画';
     get('cameraPlay').setAttribute('aria-pressed', !paused);
     get('flipImage').textContent = inverted ? '返回正立取景' : '看底片上的像';
@@ -699,13 +699,15 @@ update();
     frame = null;
     if (cameraView.hidden) return;
     const { width, height } = rayView;
-    const { f, spacing, u, v, error } = model;
+    const { f, spacing, distance, u, v, error } = model;
     const compact = width < 520;
     const left = compact ? 56 : 84;
     const xMin = -165;
     const xMax = 108;
-    const scaleX = (width-left-12)/(xMax-xMin);
-    const x = mm => left+(mm-xMin)*scaleX;
+    const travel = width*.24;
+    const movement = travel*(distance/10-nearest)/(farthest-nearest);
+    const scaleX = (width-left-12-travel)/(xMax-xMin);
+    const x = mm => left+movement+(mm-xMin)*scaleX;
     const center = height*.49;
     const scaleY = height/58;
     const y = mm => center-mm*scaleY;
@@ -757,7 +759,7 @@ update();
     c.clearRect(0,0,width,height);
     c.fillStyle = '#112a30';
     c.fillRect(0,0,width,height);
-    for (let mm=-160; mm<=100; mm+=20) stroke(x(mm),0,x(mm),height,'#203e44');
+    for (let px=left; px<width; px+=20*scaleX) stroke(px,0,px,height,'#203e44');
     for (let mm=-25; mm<=25; mm+=5) stroke(0,y(mm),width,y(mm),'#203e44');
     stroke(0,center,width,center,'#557379',1,[5,6]);
     stroke(left-9,center+5,left-4,center-5,'#a8bfc0',1.5);
@@ -833,7 +835,16 @@ update();
       Math.max(48,Math.min(width-48,imageX)),y(25),'#a4f4bd');
     write('镜头',Math.max(22,lensX),y(-22),'#a4d4df');
     write('底片',sensorX,y(-22),'#e1c2ff');
-    if (error > .2) write('虚线为光路延长',x(52),y(-26),'#bed2d3');
+    const distanceY = y(-26);
+    const distanceCenter = (objectX+sensorX)/2;
+    const distanceColor = '#bed2d3';
+    stroke(objectX,distanceY,sensorX,distanceY,distanceColor,1);
+    stroke(objectX,distanceY-4,objectX,distanceY+4,distanceColor,1);
+    stroke(sensorX,distanceY-4,sensorX,distanceY+4,distanceColor,1);
+    c.fillStyle = '#112a30';
+    c.fillRect(distanceCenter-62,distanceY-8,124,16);
+    write('拍摄距离 ' + distance/10 + ' cm',distanceCenter,distanceY,distanceColor);
+    if (error > .2) write(compact ? '虚线为延长线' : '虚线为光路延长',x(52),distanceY,distanceColor);
     if (!paused) requestRays();
   }
   function drawScene() {
