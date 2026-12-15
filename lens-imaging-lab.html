@@ -794,7 +794,7 @@ update();
     return { width, height };
   }
   function resizeCamera() {
-    if (cameraView.hidden || get('cameraSimulator').hidden) return;
+    if (cameraView.hidden) return;
     rayView = fit(diagram,rayCtx);
     sceneView = fit(scene,sceneCtx);
     updateCamera();
@@ -839,11 +839,11 @@ update();
     requestRays();
   }
   function requestRays() {
-    if (frame === null && rayView && !cameraView.hidden && !get('cameraSimulator').hidden) frame = requestAnimationFrame(drawRays);
+    if (frame === null && rayView && !cameraView.hidden) frame = requestAnimationFrame(drawRays);
   }
   function drawRays(time) {
     frame = null;
-    if (cameraView.hidden || get('cameraSimulator').hidden || !rayView) return;
+    if (cameraView.hidden || !rayView) return;
     const { width, height } = rayView;
     const { f, spacing, distance, u, v, error } = model;
     const compact = width < 520;
